@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Gérez vos produits publiés sur FashionStore.">
+  <title>FashionStore — Mes produits</title>
+  <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/my-products.css">
+</head>
+<body>
+  <!-- Navbar -->
+  <header class="header">
+    <div class="container header-inner">
+      <a href="home.html" class="logo">
+        <span class="logo-accent">Fashion</span>Store
+      </a>
+
+      <button
+        class="menu-btn"
+        id="menuBtn"
+        type="button"
+        aria-label="Ouvrir le menu"
+        aria-expanded="false"
+        aria-controls="nav"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="nav" id="nav" aria-label="Navigation principale">
+        <ul class="nav-links">
+          <li><a href="home.html" class="nav-link">Boutique</a></li>
+          <li><a href="my-products.html" class="nav-link active">Mes produits</a></li>
+        </ul>
+
+        <div class="nav-actions">
+          <span class="user-pill" title="Utilisateur connecté">
+            <span class="user-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="8" r="4"></circle>
+                <path d="M5 20a7 7 0 0 1 14 0"></path>
+              </svg>
+            </span>
+            <span id="userNameText">Client</span>
+          </span>
+
+          <button type="button" class="btn-logout" id="logoutBtn">
+            Déconnexion
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- En-tête de la page Mes produits -->
+    <section class="store-top">
+      <div class="container store-top-inner">
+        <div>
+          <p class="welcome-kicker">Espace vendeur</p>
+          <h1>Mes produits</h1>
+          <p class="welcome-sub">
+            Ajoutez, modifiez, changez la disponibilité ou supprimez vos articles publiés.
+          </p>
+        </div>
+
+        <button type="button" class="btn-primary" id="openAddModalBtn">
+          + Ajouter un produit
+        </button>
+      </div>
+    </section>
+
+    <section class="manage-section">
+      <div class="container">
+        <!-- Message si non connecté -->
+        <div class="auth-notice" id="authNotice" hidden>
+          <h2>Connectez-vous pour gérer vos produits</h2>
+          <p>Chaque utilisateur dispose de son propre espace pour ajouter, modifier et supprimer ses articles.</p>
+          <a href="login.html" class="btn-primary">Se connecter</a>
+        </div>
+
+        <!-- Contenu principal utilisateur connecté -->
+        <div id="manageContent" hidden>
+          <!-- Résumé chiffré dynamique -->
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span>Total de mes produits</span>
+              <strong id="statTotal">0</strong>
+            </div>
+            <div class="stat-card">
+              <span>Disponibles</span>
+              <strong id="statAvailable">0</strong>
+            </div>
+            <div class="stat-card">
+              <span>En rupture</span>
+              <strong id="statUnavailable">0</strong>
+            </div>
+          </div>
+
+          <!-- Barre de recherche & filtres -->
+          <div class="manage-toolbar">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input type="search" id="searchInput" placeholder="Rechercher dans mes produits...">
+            </div>
+
+            <div class="toolbar-selects">
+              <select id="categoryFilter" aria-label="Filtrer par catégorie">
+                <option value="all">Toutes catégories</option>
+                <option value="Homme">Homme</option>
+                <option value="Femme">Femme</option>
+                <option value="Enfant">Enfant</option>
+                <option value="Accessoires">Accessoires</option>
+              </select>
+
+              <select id="statusFilter" aria-label="Filtrer par statut">
+                <option value="all">Tous les statuts</option>
+                <option value="available">Disponible</option>
+                <option value="unavailable">En rupture</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Grille / tableau des produits de l'utilisateur -->
+          <div class="manage-list" id="myProductsList"></div>
+
+          <!-- État vide -->
+          <div class="empty-state" id="emptyState" hidden>
+            <h3>Aucun produit trouvé</h3>
+            <p id="emptyMessage">Vous n'avez encore publié aucun article.</p>
+            <button type="button" class="btn-primary" id="emptyAddBtn">
+              + Ajouter mon premier produit
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modale Ajouter / Modifier un produit -->
+  <div class="modal-backdrop" id="productFormModal" role="dialog" aria-modal="true" aria-labelledby="formModalTitle" hidden>
+    <div class="modal-card form-modal-card">
+      <div class="form-modal-header">
+        <h2 id="formModalTitle">Ajouter un produit</h2>
+        <button type="button" class="modal-close" id="closeFormModalBtn" aria-label="Fermer">&times;</button>
+      </div>
+
+      <form id="productForm" class="form-modal-body" novalidate>
+        <input type="hidden" id="editingId">
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="prodName">Nom du produit *</label>
+            <input type="text" id="prodName" placeholder="Ex : Chemise en lin">
+            <span class="field-error" id="errName"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="prodCategory">Catégorie *</label>
+            <select id="prodCategory">
+              <option value="Homme">Homme</option>
+              <option value="Femme">Femme</option>
+              <option value="Enfant">Enfant</option>
+              <option value="Accessoires">Accessoires</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="prodPrice">Prix (DH) *</label>
+            <input type="number" id="prodPrice" min="1" step="1" placeholder="Ex : 299">
+            <span class="field-error" id="errPrice"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="prodStatus">Statut</label>
+            <select id="prodStatus">
+              <option value="available">Disponible</option>
+              <option value="unavailable">En rupture</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="prodImageFile">Image depuis l'appareil</label>
+            <input type="file" id="prodImageFile" accept="image/*">
+          </div>
+
+          <div class="form-group">
+            <label for="prodImageUrl">Ou URL d'image</label>
+            <input type="url" id="prodImageUrl" placeholder="https://...">
+          </div>
+        </div>
+
+        <div class="image-preview-row">
+          <img id="modalPreviewImg" src="images/platform-clothes.jpg" alt="Aperçu image">
+          <span class="field-hint">Aperçu de l'image utilisée dans la boutique générale.</span>
+        </div>
+
+        <div class="form-group">
+          <label for="prodShortDesc">Description courte *</label>
+          <input type="text" id="prodShortDesc" maxlength="100" placeholder="Ex : Coupe moderne en coton respirant.">
+          <span class="field-error" id="errShortDesc"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="prodDesc">Description détaillée (optionnelle)</label>
+          <textarea id="prodDesc" rows="2" placeholder="Détails sur la matière, la coupe..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <span class="label-text">Tailles disponibles</span>
+          <div class="sizes-checks">
+            <label><input type="checkbox" name="size" value="XS"> XS</label>
+            <label><input type="checkbox" name="size" value="S" checked> S</label>
+            <label><input type="checkbox" name="size" value="M" checked> M</label>
+            <label><input type="checkbox" name="size" value="L" checked> L</label>
+            <label><input type="checkbox" name="size" value="XL"> XL</label>
+            <label><input type="checkbox" name="size" value="Taille unique"> Taille unique</label>
+          </div>
+        </div>
+
+        <p class="form-error-global" id="formGlobalError" hidden></p>
+
+        <div class="form-modal-actions">
+          <button type="button" class="btn-secondary" id="cancelFormBtn">Annuler</button>
+          <button type="submit" class="btn-primary" id="saveProductBtn">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Notification rapide -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <a href="home.html" class="logo footer-logo">
+          <span class="logo-accent">Fashion</span>Store
+        </a>
+        <p class="footer-text">Votre boutique en ligne — Homme, Femme, Enfant &amp; Accessoires.</p>
+      </div>
+      <p class="footer-copy">&copy; <span id="year">2026</span> FashionStore</p>
+    </div>
+  </footer>
+
+  <script src="js/my-products.js"></script>
+</body>
+</html>

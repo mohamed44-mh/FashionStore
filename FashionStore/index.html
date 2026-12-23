@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="FashionStore — Boutique en ligne de vêtements modernes pour femme et homme.">
+  <title>FashionStore — Découvrez votre style</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo">
+        <span class="logo-accent">Fashion</span>Store
+      </a>
+
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="Ouvrir le menu" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="nav" id="nav" aria-label="Navigation principale">
+        <a href="index.html" class="nav-link active">Accueil</a>
+        <a href="#apropos" class="nav-link">À propos</a>
+        <a href="collection.html" class="nav-link">Collection</a>
+        <a href="contact.html" class="nav-link">Contact</a>
+        <button class="btn-account" id="loginBtn" type="button">
+          <span class="btn-account-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="8" r="4"></circle>
+              <path d="M5 20a7 7 0 0 1 14 0"></path>
+            </svg>
+          </span>
+          Connexion
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <span class="hero-label">Nouvelle Collection 2026</span>
+          <h1 class="hero-title">Découvrez votre style avec FashionStore</h1>
+          <p class="hero-description">
+            Une boutique en ligne simple et moderne proposant des vêtements
+            élégants et confortables pour femme et homme, adaptés à toutes
+            vos envies du quotidien.
+          </p>
+          <button class="btn-primary" id="discoverBtn" type="button">
+            Découvrir la collection
+            <span aria-hidden="true">&rarr;</span>
+          </button>
+        </div>
+
+        <div class="hero-media">
+          <img
+            src="images/about-platform.jpg"
+            alt="Collection de vêtements modernes pour femme et homme présentée chez FashionStore"
+          >
+        </div>
+      </div>
+    </section>
+
+    <!-- Bandeau d'avantages (3 colonnes) -->
+    <section class="features" aria-label="Nos garanties">
+      <div class="container features-grid">
+        <div class="feature-item">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3Z"></path>
+              <polyline points="9 12 11 14 15 10"></polyline>
+            </svg>
+          </div>
+          <div>
+            <h2>Qualité Garantie</h2>
+            <p>Vêtements vérifiés et sélectionnés</p>
+          </div>
+        </div>
+
+        <div class="feature-divider" aria-hidden="true"></div>
+
+        <div class="feature-item">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2"></polygon>
+            </svg>
+          </div>
+          <div>
+            <h2>Livraison Rapide</h2>
+            <p>Expédition soignée de vos commandes</p>
+          </div>
+        </div>
+
+        <div class="feature-divider" aria-hidden="true"></div>
+
+        <div class="feature-item">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 13a8 8 0 0 1 16 0"></path>
+              <rect x="2" y="13" width="4" height="6" rx="1.5"></rect>
+              <rect x="18" y="13" width="4" height="6" rx="1.5"></rect>
+              <path d="M20 19a3 3 0 0 1-3 3h-3"></path>
+            </svg>
+          </div>
+          <div>
+            <h2>À votre écoute</h2>
+            <p>Une équipe dédiée pour vous</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="section-line">
+
+    <!-- Section Nos Services -->
+    <section class="services" aria-labelledby="servicesTitle">
+      <div class="container">
+        <div class="services-header">
+          <h2 id="servicesTitle">Nos Services</h2>
+          <p>
+            Nous vous accompagnons dans le choix de votre vestiaire avec des
+            collections adaptées à tous les styles.
+          </p>
+        </div>
+
+        <div class="services-grid">
+          <article class="service-card">
+            <div class="service-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.4 3.5 16 2a4 4 0 0 1-8 0L3.6 3.5a2 2 0 0 0-1.3 2.2l.6 3.5a1 1 0 0 0 1 .8H6v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V10h2.1a1 1 0 0 0 1-.8l.6-3.5a2 2 0 0 0-1.3-2.2Z"></path>
+              </svg>
+            </div>
+            <h3>Style pour tous</h3>
+            <p>Des tenues modernes et accessibles pensées pour femme et homme.</p>
+          </article>
+
+          <article class="service-card">
+            <div class="service-icon service-icon--gold" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2l2.6 6.2L21 9.3l-4.7 4.4 1.2 6.8L12 17.6 6.5 20.5l1.2-6.8L3 9.3l6.4-1.1L12 2Z"></path>
+              </svg>
+            </div>
+            <h3>Collection tendance</h3>
+            <p>Des nouveautés sélectionnées chaque saison selon les tendances actuelles.</p>
+          </article>
+
+          <article class="service-card">
+            <div class="service-icon service-icon--blue" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <path d="M16 10a4 4 0 0 1-8 0"></path>
+              </svg>
+            </div>
+            <h3>Shopping facile</h3>
+            <p>Une interface claire et rapide pour trouver vos pièces préférées en quelques clics.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section Notre Plateforme -->
+    <section class="about" id="apropos" aria-labelledby="aboutTitle">
+      <div class="container about-grid">
+        <div class="about-media">
+          <img
+            src="images/platform-clothes.jpg"
+            alt="Vêtements soigneusement pliés et préparés pour l'expédition chez FashionStore"
+          >
+        </div>
+
+        <div class="about-content">
+          <span class="about-label">À propos de FashionStore</span>
+          <h2 id="aboutTitle">Des vêtements choisis pour le quotidien</h2>
+          <p>
+            Chez FashionStore, nous réunissons des pièces simples, modernes et
+            faciles à assortir : chemises, pulls, vestes, pantalons et
+            accessoires pour femme et homme. Chaque article est présenté avec
+            soin pour vous aider à composer votre tenue rapidement.
+          </p>
+
+          <ul class="about-list">
+            <li>Pièces basiques et tendances pour chaque saison</li>
+            <li>Catégories claires pour femme et homme</li>
+            <li>Commande simple et suivi depuis votre espace client</li>
+          </ul>
+
+          <button class="btn-dark" id="aboutBtn" type="button">
+            Découvrir la boutique
+            <span aria-hidden="true">&rarr;</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <a href="index.html" class="logo footer-logo">
+          <span class="logo-accent">Fashion</span>Store
+        </a>
+        <p class="footer-tagline">Votre style, notre passion.</p>
+      </div>
+
+      <div class="footer-links">
+        <a href="index.html">Accueil</a>
+        <a href="collection.html">Collection</a>
+        <a href="contact.html">Contact</a>
+      </div>
+
+      <p class="footer-copy">&copy; <span id="year">2026</span> FashionStore. Tous droits réservés.</p>
+    </div>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

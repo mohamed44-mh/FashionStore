@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Connexion et inscription à votre compte FashionStore.">
+  <title>FashionStore — Connexion</title>
+  <link rel="stylesheet" href="css/auth.css">
+</head>
+<body>
+  <!-- Header (même style que la page d'accueil) -->
+  <header class="header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo">
+        <span class="logo-accent">Fashion</span>Store
+      </a>
+
+      <a href="index.html" class="btn-back">
+        <span aria-hidden="true">&larr;</span>
+        Retour à l'accueil
+      </a>
+    </div>
+  </header>
+
+  <!-- Contenu principal -->
+  <main class="auth-main">
+    <div class="container">
+      <div class="auth-card">
+        <!-- Colonne gauche : photo de vêtements (change selon Connexion / Inscription) -->
+        <aside class="auth-media">
+          <img
+            id="authImage"
+            src="images/auth-login.jpg"
+            alt="Showroom FashionStore avec manteaux et vestes modernes"
+          >
+          <div class="auth-media-overlay">
+            <span class="media-label" id="authMediaLabel">FashionStore</span>
+            <h2 id="authMediaTitle">Content de vous revoir</h2>
+            <p id="authMediaText">
+              Connectez-vous pour retrouver votre espace client et suivre vos
+              envies mode.
+            </p>
+          </div>
+        </aside>
+
+        <!-- Colonne droite : formulaires -->
+        <section class="auth-panel" aria-label="Authentification">
+          <!-- Onglets Connexion / Inscription -->
+          <div class="auth-tabs" role="tablist">
+            <button
+              type="button"
+              class="tab-btn active"
+              id="loginTab"
+              role="tab"
+              aria-selected="true"
+              aria-controls="loginForm"
+            >
+              Connexion
+            </button>
+            <button
+              type="button"
+              class="tab-btn"
+              id="registerTab"
+              role="tab"
+              aria-selected="false"
+              aria-controls="registerForm"
+            >
+              Inscription
+            </button>
+          </div>
+
+          <!-- Message global (erreur / succès / bienvenue) -->
+          <div id="globalMessage" class="alert" role="alert" aria-live="polite" hidden></div>
+
+          <!-- Formulaire 1 : Connexion -->
+          <form id="loginForm" class="auth-form" novalidate>
+            <div class="form-header">
+              <h1>Connexion</h1>
+              <p>Entrez vos identifiants pour accéder à votre compte.</p>
+            </div>
+
+            <div class="form-group">
+              <label for="loginEmail">Adresse email</label>
+              <input
+                type="email"
+                id="loginEmail"
+                name="email"
+                placeholder="exemple@email.com"
+                autocomplete="email"
+              >
+              <span class="field-error" id="loginEmailError"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="loginPassword">Mot de passe</label>
+              <div class="password-wrapper">
+                <input
+                  type="password"
+                  id="loginPassword"
+                  name="password"
+                  placeholder="Votre mot de passe"
+                  autocomplete="current-password"
+                >
+                <button
+                  type="button"
+                  class="toggle-password"
+                  data-target="loginPassword"
+                  aria-label="Afficher le mot de passe"
+                >
+                  <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12Z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M17.9 17.9A10.9 10.9 0 0 1 12 19c-7 0-11-7-11-7a21.8 21.8 0 0 1 5.1-5.9"></path>
+                    <path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c7 0 11 7 11 7a21.8 21.8 0 0 1-2.2 3.2"></path>
+                    <path d="M14.1 14.1a3 3 0 0 1-4.2-4.2"></path>
+                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                  </svg>
+                </button>
+              </div>
+              <span class="field-error" id="loginPasswordError"></span>
+            </div>
+
+            <div class="form-options">
+              <label class="checkbox-label">
+                <input type="checkbox" id="rememberMe">
+                <span>Se souvenir de moi</span>
+              </label>
+            </div>
+
+            <button type="submit" class="btn-submit" id="loginSubmitBtn">
+              Se connecter
+            </button>
+
+            <p class="switch-text">
+              Vous n'avez pas de compte ?
+              <button type="button" class="link-btn" id="switchToRegister">
+                Créer un compte
+              </button>
+            </p>
+          </form>
+
+          <!-- Formulaire 2 : Inscription -->
+          <form id="registerForm" class="auth-form" novalidate hidden>
+            <div class="form-header">
+              <h1>Inscription</h1>
+              <p>Créez votre compte FashionStore en quelques instants.</p>
+            </div>
+
+            <div class="form-group">
+              <label for="registerName">Nom complet</label>
+              <input
+                type="text"
+                id="registerName"
+                name="fullName"
+                placeholder="Votre nom complet"
+                autocomplete="name"
+              >
+              <span class="field-error" id="registerNameError"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="registerEmail">Adresse email</label>
+              <input
+                type="email"
+                id="registerEmail"
+                name="email"
+                placeholder="exemple@email.com"
+                autocomplete="email"
+              >
+              <span class="field-error" id="registerEmailError"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="registerPassword">Mot de passe</label>
+              <div class="password-wrapper">
+                <input
+                  type="password"
+                  id="registerPassword"
+                  name="password"
+                  placeholder="Minimum 6 caractères"
+                  autocomplete="new-password"
+                >
+                <button
+                  type="button"
+                  class="toggle-password"
+                  data-target="registerPassword"
+                  aria-label="Afficher le mot de passe"
+                >
+                  <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12Z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M17.9 17.9A10.9 10.9 0 0 1 12 19c-7 0-11-7-11-7a21.8 21.8 0 0 1 5.1-5.9"></path>
+                    <path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c7 0 11 7 11 7a21.8 21.8 0 0 1-2.2 3.2"></path>
+                    <path d="M14.1 14.1a3 3 0 0 1-4.2-4.2"></path>
+                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                  </svg>
+                </button>
+              </div>
+              <span class="field-error" id="registerPasswordError"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="registerConfirmPassword">Confirmation du mot de passe</label>
+              <div class="password-wrapper">
+                <input
+                  type="password"
+                  id="registerConfirmPassword"
+                  name="confirmPassword"
+                  placeholder="Répétez le mot de passe"
+                  autocomplete="new-password"
+                >
+                <button
+                  type="button"
+                  class="toggle-password"
+                  data-target="registerConfirmPassword"
+                  aria-label="Afficher le mot de passe"
+                >
+                  <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12Z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M17.9 17.9A10.9 10.9 0 0 1 12 19c-7 0-11-7-11-7a21.8 21.8 0 0 1 5.1-5.9"></path>
+                    <path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c7 0 11 7 11 7a21.8 21.8 0 0 1-2.2 3.2"></path>
+                    <path d="M14.1 14.1a3 3 0 0 1-4.2-4.2"></path>
+                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                  </svg>
+                </button>
+              </div>
+              <span class="field-error" id="registerConfirmPasswordError"></span>
+            </div>
+
+            <button type="submit" class="btn-submit" id="registerSubmitBtn">
+              Créer un compte
+            </button>
+
+            <p class="switch-text">
+              Vous avez déjà un compte ?
+              <button type="button" class="link-btn" id="switchToLogin">
+                Se connecter
+              </button>
+            </p>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer simple -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>&copy; <span id="year">2026</span> FashionStore. Tous droits réservés.</p>
+    </div>
+  </footer>
+
+  <script src="js/auth.js"></script>
+</body>
+</html>
