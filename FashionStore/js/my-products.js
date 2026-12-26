@@ -1,310 +1,239 @@
-// Clés localStorage partagées avec la boutique
-const SESSION_KEY = 'fashionstore_session';
-const CUSTOM_PRODUCTS_KEY = 'fashionstore_custom_products';
-const CART_KEY = 'fashionstore_cart';
-const DEFAULT_IMAGE = 'images/platform-clothes.jpg';
+// Classe ES6 (POO) représentant un produit
+class Product {
+  constructor(id, name, category, price, desc, image, ownerId, ownerName, status = 'available', sizes = null) {
+    this.id = id;
+    this.name = name;
+    this.category = category;
+    this.price = price;
+    this.shortDescription = desc;
+    this.description = desc;
+    this.image = image || DEFAULT_IMG;
+    this.status = status;
+    this.sizes = sizes || (category === 'Accessoires' ? ['Taille unique'] : ['S', 'M', 'L']);
+    this.isCustom = true;
+    this.ownerId = ownerId;
+    this.ownerName = ownerName;
+  }
+}
 
-const $ = (id) => document.getElementById(id);
-
-const session = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
-const currentUserId = session ? String(session.id || session.email) : null;
-const currentUserName = session?.fullName || 'Invité';
-
-const modal = $('productFormModal');
-const form = $('productForm');
-const toast = $('toast');
-let uploadedImageData = '';
+const session = readData(KEYS.session, null);
+const isAdmin = session && session.role === 'admin';
+const userId = session ? String(session.id || session.email) : null;
+const userName = session ? session.fullName : 'Invité';
+const modal = qs('#productFormModal');
+const form = qs('#productForm');
+let baseProducts = [];
+let uploadedImg = '';
 let toastTimer;
 
-// En-tête utilisateur & Déconnexion
-$('userNameText').textContent = currentUserName;
-$('year').textContent = new Date().getFullYear();
+qs('#userNameText').textContent = userName;
+qs('#year').textContent = new Date().getFullYear();
+if (isAdmin) {
+  qs('a[href="my-products.html"]').textContent = 'Gérer produits';
+  qs('.welcome-kicker').textContent = 'Espace Admin';
+  qs('h1').textContent = 'Tous les produits';
+  qs('.welcome-sub').textContent = 'Gérez, modifiez ou supprimez tous les produits de la plateforme.';
+  qs('.stat-card span').textContent = 'Total des produits';
+}
+qs('#logoutBtn').addEventListener('click', () => { localStorage.removeItem(KEYS.session); window.location.href = 'index.html'; });
+qs('#menuBtn').addEventListener('click', () => qs('#menuBtn').setAttribute('aria-expanded', qs('#nav').classList.toggle('open')));
 
-$('logoutBtn').addEventListener('click', () => {
-  localStorage.removeItem(SESSION_KEY);
-  window.location.href = 'login.html';
-});
-
-// Menu mobile
-const menuBtn = $('menuBtn');
-const nav = $('nav');
-menuBtn.addEventListener('click', () => {
-  const open = nav.classList.toggle('open');
-  menuBtn.setAttribute('aria-expanded', open);
-});
-
-// Utilitaires
-const getAllCustom = () => JSON.parse(localStorage.getItem(CUSTOM_PRODUCTS_KEY) || '[]');
-const saveAllCustom = (list) => localStorage.setItem(CUSTOM_PRODUCTS_KEY, JSON.stringify(list));
-const getMyProducts = () => getAllCustom().filter((p) => String(p.ownerId) === currentUserId);
-
-function showToast(msg) {
-  toast.textContent = msg;
+const showToast = (text) => {
+  const toast = qs('#toast');
+  toast.textContent = text;
   toast.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => (toast.hidden = true), 2300);
-}
-
-// Vérification connexion
-if (!currentUserId) {
-  $('authNotice').hidden = false;
-  $('manageContent').hidden = true;
-  $('openAddModalBtn').hidden = true;
-} else {
-  $('manageContent').hidden = false;
-  renderMyProducts();
-}
-
-// Affichage des produits de l'utilisateur connecté
-function renderMyProducts() {
-  const mine = getMyProducts();
-  const availableCount = mine.filter((p) => p.status !== 'unavailable').length;
-  $('statTotal').textContent = mine.length;
-  $('statAvailable').textContent = availableCount;
-  $('statUnavailable').textContent = mine.length - availableCount;
-
-  const query = $('searchInput').value.trim().toLowerCase();
-  const cat = $('categoryFilter').value;
-  const status = $('statusFilter').value;
-
-  const filtered = mine.filter((p) => {
-    const pStatus = p.status === 'unavailable' ? 'unavailable' : 'available';
-    const matchText =
-      p.name.toLowerCase().includes(query) ||
-      p.shortDescription.toLowerCase().includes(query);
-    const matchCat = cat === 'all' || p.category === cat;
-    const matchStatus = status === 'all' || pStatus === status;
-    return matchText && matchCat && matchStatus;
-  });
-
-  const listEl = $('myProductsList');
-  const emptyEl = $('emptyState');
-
-  if (!filtered.length) {
-    listEl.innerHTML = '';
-    emptyEl.hidden = false;
-    $('emptyMessage').textContent = mine.length
-      ? 'Aucun produit ne correspond à votre filtre.'
-      : "Vous n'avez encore publié aucun article.";
-    return;
-  }
-
-  emptyEl.hidden = true;
-  listEl.innerHTML = filtered
-    .map((p) => {
-      const isOut = p.status === 'unavailable';
-      return `
-        <article class="manage-item">
-          <img class="manage-item-img" src="${p.image || DEFAULT_IMAGE}" alt="${p.name}" onerror="this.src='${DEFAULT_IMAGE}'">
-          <div class="manage-item-info">
-            <h3>${p.name}</h3>
-            <div class="manage-meta">
-              <span class="product-category">${p.category}</span>
-              <span class="manage-price">${p.price} DH</span>
-              <span class="status-pill ${isOut ? 'unavailable' : 'available'}">
-                ${isOut ? 'En rupture' : 'Disponible'}
-              </span>
-            </div>
-            <p class="manage-desc">${p.shortDescription}</p>
-          </div>
-          <div class="manage-actions">
-            <button type="button" class="btn-action" data-action="edit" data-id="${p.id}">Modifier</button>
-            <button type="button" class="btn-action status" data-action="toggle" data-id="${p.id}">
-              ${isOut ? 'Rendre dispo' : 'Mettre rupture'}
-            </button>
-            <button type="button" class="btn-action delete" data-action="delete" data-id="${p.id}">Supprimer</button>
-          </div>
-        </article>`;
-    })
-    .join('');
-}
-
-// Modale Ajouter / Modifier
-function updateModalPreview() {
-  const img = $('modalPreviewImg');
-  img.src = uploadedImageData || $('prodImageUrl').value.trim() || DEFAULT_IMAGE;
-  img.onerror = () => (img.src = DEFAULT_IMAGE);
-}
-
-function clearFormErrors() {
-  $('errName').textContent = '';
-  $('errPrice').textContent = '';
-  $('errShortDesc').textContent = '';
-  $('formGlobalError').hidden = true;
-}
-
-function openFormModal(product = null) {
-  form.reset();
-  clearFormErrors();
-  uploadedImageData = '';
-
-  if (product) {
-    $('formModalTitle').textContent = 'Modifier le produit';
-    $('saveProductBtn').textContent = 'Enregistrer les modifications';
-    $('editingId').value = product.id;
-    $('prodName').value = product.name;
-    $('prodCategory').value = product.category;
-    $('prodPrice').value = product.price;
-    $('prodStatus').value = product.status === 'unavailable' ? 'unavailable' : 'available';
-    $('prodShortDesc').value = product.shortDescription;
-    $('prodDesc').value = product.description || '';
-
-    if (product.image && product.image.startsWith('data:')) {
-      uploadedImageData = product.image;
-      $('prodImageUrl').value = '';
-    } else {
-      $('prodImageUrl').value = product.image || '';
-    }
-
-    const sizes = product.sizes || [];
-    document.querySelectorAll('input[name="size"]').forEach((cb) => {
-      cb.checked = sizes.includes(cb.value);
-    });
-  } else {
-    $('formModalTitle').textContent = 'Ajouter un produit';
-    $('saveProductBtn').textContent = 'Publier le produit';
-    $('editingId').value = '';
-    $('prodStatus').value = 'available';
-  }
-
-  updateModalPreview();
-  modal.hidden = false;
-}
-
-const closeFormModal = () => {
-  modal.hidden = true;
+  toastTimer = setTimeout(() => { toast.hidden = true; }, 2200);
 };
 
-// Lecture et compression de l'image importée
-$('prodImageFile').addEventListener('change', () => {
-  const file = $('prodImageFile').files[0];
-  if (!file) {
-    uploadedImageData = '';
-    return updateModalPreview();
-  }
-
+// Promise explicite pour lire une image
+const readImage = (file) => new Promise((resolve) => {
   const reader = new FileReader();
-  reader.onload = (e) => {
-    const temp = new Image();
-    temp.onload = () => {
-      const scale = Math.min(1, 700 / temp.width);
-      const canvas = document.createElement('canvas');
-      canvas.width = temp.width * scale;
-      canvas.height = temp.height * scale;
-      canvas.getContext('2d').drawImage(temp, 0, 0, canvas.width, canvas.height);
-      uploadedImageData = canvas.toDataURL('image/jpeg', 0.78);
-      updateModalPreview();
-    };
-    temp.src = e.target.result;
-  };
+  reader.onload = () => resolve(reader.result);
   reader.readAsDataURL(file);
 });
 
-$('prodImageUrl').addEventListener('input', updateModalPreview);
+const getManagedProducts = () => {
+  const custom = readData(KEYS.custom);
+  return isAdmin ? custom.concat(baseProducts) : custom.filter((p) => String(p.ownerId) === userId);
+};
 
-// Enregistrement (Ajout ou Modification)
+// Trouve où est stocké un produit (produits ajoutés ou catalogue de base pour l'admin)
+const findSource = (id) => {
+  const custom = readData(KEYS.custom);
+  const foundCustom = custom.find((p) => p.id === id && (isAdmin || String(p.ownerId) === userId));
+  if (foundCustom) return { key: KEYS.custom, list: custom, item: foundCustom };
+  if (isAdmin) {
+    const foundBase = baseProducts.find((p) => p.id === id);
+    if (foundBase) return { key: KEYS.products, list: baseProducts, item: foundBase };
+  }
+  return null;
+};
+
+const mkBtn = (cls, text, action, id) => {
+  const b = el('button', cls, text);
+  b.type = 'button';
+  b.dataset.action = action;
+  b.dataset.id = id;
+  return b;
+};
+
+// DOM : createElement + appendChild
+const createRow = (p) => {
+  const isOut = p.status === 'unavailable';
+  const row = el('article', 'manage-item');
+  const img = el('img', 'manage-item-img');
+  img.src = p.image || DEFAULT_IMG;
+  img.alt = p.name;
+  img.onerror = () => { img.src = DEFAULT_IMG; };
+
+  const meta = el('div', 'manage-meta');
+  meta.appendChild(el('span', 'product-category', p.category));
+  if (isAdmin) meta.appendChild(el('span', 'product-category', p.ownerName ? `Par : ${p.ownerName}` : 'Catalogue'));
+  meta.appendChild(el('span', 'manage-price', formatPrice(p.price)));
+  meta.appendChild(el('span', `status-pill ${isOut ? 'unavailable' : 'available'}`, isOut ? 'En rupture' : 'Disponible'));
+
+  const info = el('div', 'manage-item-info');
+  info.appendChild(el('h3', '', p.name));
+  info.appendChild(meta);
+  info.appendChild(el('p', 'manage-desc', p.shortDescription));
+
+  const actions = el('div', 'manage-actions');
+  actions.appendChild(mkBtn('btn-action', 'Modifier', 'edit', p.id));
+  actions.appendChild(mkBtn('btn-action status', isOut ? 'Rendre dispo' : 'Mettre rupture', 'toggle', p.id));
+  actions.appendChild(mkBtn('btn-action delete', 'Supprimer', 'delete', p.id));
+
+  row.appendChild(img);
+  row.appendChild(info);
+  row.appendChild(actions);
+  return row;
+};
+
+const render = () => {
+  const mine = getManagedProducts();
+  const avail = mine.filter((p) => p.status !== 'unavailable').length;
+  qs('#statTotal').textContent = mine.length;
+  qs('#statAvailable').textContent = avail;
+  qs('#statUnavailable').textContent = mine.length - avail;
+
+  const q = qs('#searchInput').value.trim().toLowerCase();
+  const cat = qs('#categoryFilter').value;
+  const st = qs('#statusFilter').value;
+  const list = mine.filter((p) =>
+    (!q || p.name.toLowerCase().includes(q) || p.shortDescription.toLowerCase().includes(q)) &&
+    (cat === 'all' || p.category === cat) &&
+    (st === 'all' || (p.status === 'unavailable' ? 'unavailable' : 'available') === st)
+  );
+
+  const box = qs('#myProductsList');
+  box.innerHTML = '';
+  qs('#emptyState').hidden = list.length > 0;
+  qs('#emptyMessage').textContent = mine.length ? 'Aucun produit ne correspond au filtre.' : "Vous n'avez encore publié aucun article.";
+  list.map(createRow).forEach((row) => box.appendChild(row));
+};
+
+const openModal = (product = null) => {
+  form.reset();
+  uploadedImg = '';
+  ['#errName', '#errPrice', '#errShortDesc'].forEach((s) => { qs(s).textContent = ''; });
+  qs('#formGlobalError').hidden = true;
+  qs('#formModalTitle').textContent = product ? 'Modifier le produit' : 'Ajouter un produit';
+  qs('#saveProductBtn').textContent = product ? 'Enregistrer' : 'Ajouter';
+  qs('#editingId').value = product ? product.id : '';
+  if (product) {
+    qs('#prodName').value = product.name;
+    qs('#prodCategory').value = product.category;
+    qs('#prodPrice').value = product.price;
+    qs('#prodShortDesc').value = product.shortDescription;
+  }
+  modal.hidden = false;
+};
+
+qs('#prodImageFile').addEventListener('change', async () => {
+  const file = qs('#prodImageFile').files[0];
+  uploadedImg = file ? await readImage(file) : '';
+});
+
 form.addEventListener('submit', (e) => {
   e.preventDefault();
-  clearFormErrors();
+  ['#errName', '#errPrice', '#errShortDesc'].forEach((s) => { qs(s).textContent = ''; });
+  qs('#formGlobalError').hidden = true;
 
-  const editingId = $('editingId').value ? Number($('editingId').value) : null;
-  const name = $('prodName').value.trim();
-  const price = Number($('prodPrice').value);
-  const shortDescription = $('prodShortDesc').value.trim();
-  const description = $('prodDesc').value.trim() || shortDescription;
-  const sizes = [...document.querySelectorAll('input[name="size"]:checked')].map((el) => el.value);
+  const editId = qs('#editingId').value ? Number(qs('#editingId').value) : null;
+  const name = qs('#prodName').value.trim();
+  const category = qs('#prodCategory').value;
+  const price = Number(qs('#prodPrice').value);
+  const desc = qs('#prodShortDesc').value.trim();
 
-  let valid = true;
-  if (name.length < 2) {
-    $('errName').textContent = 'Veuillez saisir le nom du produit.';
-    valid = false;
-  }
-  if (!price || price <= 0) {
-    $('errPrice').textContent = 'Veuillez saisir un prix valide.';
-    valid = false;
-  }
-  if (shortDescription.length < 4) {
-    $('errShortDesc').textContent = 'Veuillez saisir une courte description.';
-    valid = false;
-  }
-  if (!valid) return;
+  let ok = true;
+  if (name.length < 2) { qs('#errName').textContent = 'Nom requis.'; ok = false; }
+  if (!price || price <= 0) { qs('#errPrice').textContent = 'Prix invalide.'; ok = false; }
+  if (desc.length < 4) { qs('#errShortDesc').textContent = 'Description requise.'; ok = false; }
+  if (!ok) return;
 
-  const list = getAllCustom();
-  const productData = {
-    id: editingId || Date.now(),
-    name,
-    category: $('prodCategory').value,
-    price,
-    status: $('prodStatus').value,
-    image: uploadedImageData || $('prodImageUrl').value.trim() || DEFAULT_IMAGE,
-    shortDescription,
-    description,
-    sizes: sizes.length ? sizes : ['Taille unique'],
-    isCustom: true,
-    ownerId: currentUserId,
-    ownerName: currentUserName,
-  };
-
-  if (editingId) {
-    const idx = list.findIndex((p) => p.id === editingId && String(p.ownerId) === currentUserId);
-    if (idx !== -1) list[idx] = productData;
-  } else {
-    list.unshift(productData);
-  }
+  const source = editId ? findSource(editId) : null;
+  const old = source ? source.item : null;
+  const targetKey = source ? source.key : KEYS.custom;
+  const list = source ? source.list : readData(KEYS.custom);
+  const item = editId && targetKey === KEYS.products
+    ? Object.assign({}, old, { name, category, price, shortDescription: desc, description: desc, image: uploadedImg || old.image })
+    : new Product(editId || Date.now(), name, category, price, desc, uploadedImg || (old ? old.image : ''), old ? old.ownerId : userId, old ? old.ownerName : userName, old ? old.status : 'available', old ? old.sizes : null);
+  const updated = editId ? list.map((p) => (p.id === editId ? item : p)) : [item].concat(list);
 
   try {
-    saveAllCustom(list);
+    saveData(targetKey, updated);
+    if (targetKey === KEYS.products) baseProducts = updated;
   } catch {
-    const err = $('formGlobalError');
-    err.textContent = 'Stockage local plein : utilisez une image plus légère ou une URL.';
-    err.hidden = false;
+    qs('#formGlobalError').textContent = 'Stockage local plein : choisissez une image plus légère.';
+    qs('#formGlobalError').hidden = false;
     return;
   }
 
-  closeFormModal();
-  renderMyProducts();
-  showToast(editingId ? 'Produit mis à jour !' : 'Produit ajouté à la boutique !');
+  modal.hidden = true;
+  render();
+  showToast(editId ? 'Produit mis à jour !' : 'Produit ajouté !');
 });
 
-// Actions sur chaque produit : Modifier / Statut / Supprimer
-$('myProductsList').addEventListener('click', (e) => {
+// Délégation d'événements
+qs('#myProductsList').addEventListener('click', (e) => {
   const btn = e.target.closest('button[data-action]');
   if (!btn) return;
-
   const id = Number(btn.dataset.id);
-  const list = getAllCustom();
-  const idx = list.findIndex((p) => p.id === id && String(p.ownerId) === currentUserId);
-  if (idx === -1) return;
+  const source = findSource(id);
+  if (!source) return;
+  const { key, list, item } = source;
 
-  if (btn.dataset.action === 'edit') {
-    openFormModal(list[idx]);
-  } else if (btn.dataset.action === 'toggle') {
-    list[idx].status = list[idx].status === 'unavailable' ? 'available' : 'unavailable';
-    saveAllCustom(list);
-    renderMyProducts();
-    showToast(list[idx].status === 'available' ? 'Produit marqué disponible' : 'Produit mis en rupture');
-  } else if (btn.dataset.action === 'delete') {
-    if (!confirm(`Supprimer « ${list[idx].name} » ?`)) return;
-    list.splice(idx, 1);
-    saveAllCustom(list);
-
-    // Retirer aussi du panier s'il s'y trouve
-    const cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]').filter((item) => item.id !== id);
-    localStorage.setItem(CART_KEY, JSON.stringify(cart));
-
-    renderMyProducts();
+  if (btn.dataset.action === 'edit') return openModal(item);
+  if (btn.dataset.action === 'toggle') {
+    item.status = item.status === 'unavailable' ? 'available' : 'unavailable';
+    saveData(key, list);
+    if (key === KEYS.products) baseProducts = list;
+    render();
+    return showToast(item.status === 'available' ? 'Produit disponible' : 'Produit en rupture');
+  }
+  if (btn.dataset.action === 'delete' && confirm(`Supprimer « ${item.name} » ?`)) {
+    const updated = list.filter((p) => p.id !== id);
+    saveData(key, updated);
+    if (key === KEYS.products) baseProducts = updated;
+    saveData(KEYS.cart, readData(KEYS.cart).filter((c) => c.id !== id));
+    render();
     showToast('Produit supprimé');
   }
 });
 
-// Événements
-$('openAddModalBtn').addEventListener('click', () => openFormModal());
-$('emptyAddBtn').addEventListener('click', () => openFormModal());
-$('closeFormModalBtn').addEventListener('click', closeFormModal);
-$('cancelFormBtn').addEventListener('click', closeFormModal);
-modal.addEventListener('click', (e) => {
-  if (e.target === modal) closeFormModal();
-});
-$('searchInput').addEventListener('input', renderMyProducts);
-$('categoryFilter').addEventListener('change', renderMyProducts);
-$('statusFilter').addEventListener('change', renderMyProducts);
+const init = async () => {
+  if (!userId) { qs('#authNotice').hidden = false; qs('#openAddModalBtn').hidden = true; return; }
+  if (isAdmin) baseProducts = await loadBaseProducts();
+  qs('#manageContent').hidden = false;
+  render();
+};
+init();
+
+qs('#openAddModalBtn').addEventListener('click', () => openModal());
+qs('#emptyAddBtn').addEventListener('click', () => openModal());
+qs('#closeFormModalBtn').addEventListener('click', () => { modal.hidden = true; });
+qs('#cancelFormBtn').addEventListener('click', () => { modal.hidden = true; });
+modal.addEventListener('click', (e) => { if (e.target === modal) modal.hidden = true; });
+qs('#searchInput').addEventListener('input', debounce(render));
+qs('#categoryFilter').addEventListener('change', render);
+qs('#statusFilter').addEventListener('change', render);
