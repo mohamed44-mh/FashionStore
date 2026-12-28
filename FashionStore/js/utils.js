@@ -41,6 +41,7 @@ const readData = (key, fallback = []) => {
 const saveData = (key, value) => localStorage.setItem(key, JSON.stringify(value));
 
 // fetch() + async/await + try/catch (charge le catalogue de base une seule fois)
+
 const loadBaseProducts = async () => {
   let base = readData(KEYS.products, null);
   if (base === null) {

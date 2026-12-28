@@ -25,15 +25,23 @@
         <a href="#accueil" class="nav-link active">Accueil</a>
         <a href="#services" class="nav-link">Services</a>
         <a href="#apropos" class="nav-link">À propos</a>
-        <button class="btn-account" id="loginBtn" type="button">
-          <span class="btn-account-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="8" r="4"></circle>
-              <path d="M5 20a7 7 0 0 1 14 0"></path>
-            </svg>
-          </span>
-          Connexion
-        </button>
+        <div class="nav-actions">
+          <select class="lang-select" aria-label="Langue">
+            <option value="fr" selected>FR</option>
+            <option value="ar">AR</option>
+            <option value="ang">ANG</option>
+          </select>
+
+          <button class="btn-account" id="loginBtn" type="button">
+            <span class="btn-account-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="8" r="4"></circle>
+                <path d="M5 20a7 7 0 0 1 14 0"></path>
+              </svg>
+            </span>
+            Connexion
+          </button>
+        </div>
       </nav>
     </div>
   </header>

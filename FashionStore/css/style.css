@@ -93,6 +93,31 @@ button {
   color: #0f172a;
 }
 
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.lang-select {
+  padding: 9px 12px;
+  background-color: #f1f5f9;
+  color: #0f172a;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  outline: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.lang-select:hover {
+  background-color: #e2e8f0;
+  border-color: #cbd5e1;
+}
+
 .btn-account {
   display: inline-flex;
   align-items: center;
@@ -696,8 +721,18 @@ button {
     padding: 5px 0;
   }
 
-  .btn-account {
+  .nav-actions {
     width: 100%;
+    gap: 10px;
+  }
+
+  .lang-select {
+    min-height: 40px;
+    padding: 0 12px;
+  }
+
+  .btn-account {
+    flex: 1;
     justify-content: center;
     min-height: 40px;
     font-size: 13px;
